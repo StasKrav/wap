@@ -15,9 +15,9 @@
             --text-secondary: #9393a0;
             --accent: #c17ea0;
             --accent-glow: rgba(193, 126, 160, 0.25);
-            --radius: 18px;
-            --radius-sm: 10px;
-            --transition: 0.25s ease;
+            --radius: 24px;
+            --radius-sm: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             --shadow: 0 8px 32px rgba(0,0,0,0.5);
         }
 
@@ -33,159 +33,146 @@
             min-height: 100vh;
             padding: 20px;
             user-select: none;
+            overflow-x: hidden;
         }
 
         .app {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             width: 100%;
-            max-width: 1100px;
+        }
+
+        /* Центральный плеер - стиль iPod */
+        .ipod {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow), 0 0 40px var(--accent-glow);
+            width: 100%;
+            max-width: 380px;
+            padding: 32px 28px 24px;
             display: flex;
+            flex-direction: column;
+            align-items: center;
             gap: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.06);
+            position: relative;
+            z-index: 2;
+            transition: transform var(--transition), box-shadow var(--transition);
         }
 
-        .player-card {
-            background: var(--surface);
-            border-radius: var(--radius);
+        .ipod.playlist-open {
+            transform: translateX(-120px);
             box-shadow: var(--shadow), 0 0 30px var(--accent-glow);
-            padding: 28px 24px 20px;
-            flex: 1 1 360px;
-            min-width: 320px;
-            max-width: 420px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            border: 1px solid rgba(255,255,255,0.05);
         }
 
-        .playlist-panel {
-            background: var(--surface);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            flex: 2 1 480px;
-            min-width: 340px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .playlist-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            background: var(--surface-light);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            font-weight: 500;
-            gap: 12px;
-        }
-
-        .playlist-header .title {
-            font-size: 1rem;
-            color: var(--text);
-            letter-spacing: 0.3px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .btn-icon {
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.08);
-            color: var(--text-secondary);
-            padding: 8px 12px;
-            border-radius: 24px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 0.85rem;
-            transition: all var(--transition);
-            white-space: nowrap;
-        }
-        .btn-icon:hover {
-            background: rgba(255,255,255,0.05);
-            border-color: var(--accent);
-            color: var(--text);
-            box-shadow: 0 0 12px var(--accent-glow);
-        }
-        .btn-icon.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-            box-shadow: 0 0 15px var(--accent-glow);
+        @media (max-width: 768px) {
+            .ipod.playlist-open {
+                transform: translateX(-60px) scale(0.95);
+            }
         }
 
         .cover {
-            width: 160px;
-            height: 160px;
-            border-radius: var(--radius-sm);
-            background: linear-gradient(145deg, #2a2330, #1e1b28);
-            align-self: center;
+            width: 200px;
+            height: 200px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #1a1520, #0f0d16);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3.8rem;
+            transition: all var(--transition);
+            position: relative;
+            <!-- box-shadow: 0 8px 24px rgba(0,0,0,0.4); -->
+            overflow: hidden;
+        }
+        
+        .cover canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            opacity: 0.6;
+        }
+        
+        .cover-letter {
+            position: relative;
+            z-index: 1;
+            font-size: 5rem;
             font-weight: 500;
             color: rgba(255,255,255,0.12);
-            background-size: cover;
-            transition: background 0.3s;
-            position: relative;
+            transition: all 0.3s;
+            pointer-events: none;
         }
-
+        
+        .cover.playing .cover-letter {
+            color: rgba(255,255,255,0.08);
+            font-size: 3rem;
+        }
+        
         .cover.playing::after {
             content: '';
             position: absolute;
-            inset: -6px;
-            border-radius: 22px;
+            inset: -4px;
+            border-radius: 20px;
             border: 2px solid var(--accent);
-            opacity: 0.6;
-            animation: pulse-border 2s infinite;
+            opacity: 0.5;
+            animation: pulse-border 2s ease-in-out infinite;
+            z-index: 2;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.02); }
         }
 
-        @keyframes pulse-border {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 0.7; }
+        
+        .track-info {
+            text-align: center;
+            width: 100%;
         }
 
         .track-title {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: 500;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-align: center;
-            margin-top: 4px;
+            margin-bottom: 4px;
         }
 
         .track-artist {
-            text-align: center;
             font-size: 0.9rem;
             color: var(--text-secondary);
-            margin-bottom: 6px;
+        }
+
+        .track-counter {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            opacity: 0.6;
         }
 
         .progress-section {
+            width: 100%;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
         .time-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
-            min-width: 38px;
+            min-width: 36px;
+            font-variant-numeric: tabular-nums;
+            font-family: monospace;
         }
 
         .progress-bar {
             flex: 1;
-            height: 5px;
-            background: rgba(255,255,255,0.1);
+            height: 6px;
+            background: rgba(255,255,255,0.08);
             border-radius: 3px;
             cursor: pointer;
             position: relative;
@@ -193,7 +180,7 @@
 
         .progress-fill {
             height: 100%;
-            background: var(--accent);
+            background: linear-gradient(90deg, var(--accent), #d49bb8);
             border-radius: 3px;
             width: 0%;
             transition: width 0.05s linear;
@@ -202,7 +189,7 @@
 
         .progress-thumb {
             position: absolute;
-            right: -8px;
+            right: -7px;
             top: 50%;
             transform: translateY(-50%);
             width: 14px;
@@ -222,101 +209,239 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 16px;
+            gap: 24px;
+            margin: 4px 0;
         }
 
         .ctrl-btn {
             background: none;
             border: none;
-            color: var(--text);
+            color: var(--text-secondary);
             cursor: pointer;
             padding: 8px;
             border-radius: 50%;
             transition: all var(--transition);
+            font-size: 1.2rem;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .ctrl-btn:hover { color: var(--accent); }
+        .ctrl-btn:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.04);
+        }
+        .ctrl-btn.active {
+            color: var(--accent);
+            background: rgba(193, 126, 160, 0.1);
+        }
 
         .play-btn {
-            width: 58px;
-            height: 58px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            background: var(--accent);
+            background: linear-gradient(135deg, var(--accent), #d49bb8);
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             border: none;
-            font-size: 24px;
+            font-size: 26px;
             cursor: pointer;
-            box-shadow: 0 4px 20px var(--accent-glow);
+            box-shadow: 0 6px 24px var(--accent-glow);
             transition: all var(--transition);
         }
         .play-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 28px var(--accent-glow);
+            transform: scale(1.08);
+            box-shadow: 0 10px 32px rgba(193, 126, 160, 0.4);
+        }
+        .play-btn:active {
+            transform: scale(0.96);
         }
 
-        .extra-actions {
+        .bottom-row {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
+            width: 100%;
+            gap: 8px;
         }
-
-        .volume-control {
+        
+        /* Единый стиль для всех "пилюль" в нижнем ряду */
+        .action-pill {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+            flex: 0 0 auto;
+            width: fit-content;
+            max-width: 150px;
             position: relative;
         }
-        .volume-slider {
-            width: 0;
-            overflow: hidden;
-            transition: width 0.3s;
-            accent-color: var(--accent);
-            background: transparent;
-            height: 4px;
-            cursor: pointer;
+        
+        .action-pill:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 16px rgba(193, 126, 160, 0.1);
+            gap: 8px;
+            padding: 6px 12px;
         }
-        .volume-control:hover .volume-slider,
-        .volume-control:focus-within .volume-slider {
-            width: 80px;
+        
+        .action-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 18px var(--accent-glow);
         }
-        .volume-icon {
-            cursor: pointer;
-            padding: 4px;
+        
+        .action-pill-icon {
             color: var(--text-secondary);
-            transition: color 0.2s;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            transition: all 0.3s;
         }
-        .volume-icon:hover { color: var(--accent); }
+        
+        .action-pill:hover .action-pill-icon {
+            color: var(--accent);
+        }
+        
+        .action-pill.active .action-pill-icon {
+            color: white;
+        }
+        
+        .action-pill-text {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .action-pill:hover .action-pill-text {
+            width: auto;
+            opacity: 1;
+            color: var(--text);
+        }
+        
+        .action-pill.active .action-pill-text {
+            color: white;
+        }
+        
+        /* Стили для ползунка внутри пилюли */
+        .action-pill-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            opacity: 0;
+        }
+        
+        .action-pill:hover .action-pill-slider {
+            width: 70px;
+            opacity: 1;
+        }
+        
+        .action-pill-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px rgba(193, 126, 160, 0.4), 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            margin-top: -5px;
+        }
+        
+        .action-pill-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 18px rgba(193, 126, 160, 0.7), 0 4px 12px rgba(0, 0, 0, 0.3);
+            border-color: #ffffff;
+        }
+        
+        .action-pill-slider::-webkit-slider-thumb:active {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(193, 126, 160, 0.9);
+        }
+        
+        .action-pill-slider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent) 0%, #d49bb8 100%);
+            box-shadow: 0 0 8px rgba(193, 126, 160, 0.2);
+        }
+        
+        .action-pill-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px rgba(193, 126, 160, 0.4);
+        }
+        
+        .action-pill-slider::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 18px rgba(193, 126, 160, 0.7);
+        }
+        
+        .action-pill-slider::-moz-range-track {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent) 0%, #d49bb8 100%);
+            box-shadow: 0 0 8px rgba(193, 126, 160, 0.2);
+        }
+        
+        /* Подсветка иконки при наведении */
+        .action-pill:hover .action-pill-icon svg {
+            filter: drop-shadow(0 0 6px rgba(193, 126, 160, 0.5));
+        }
 
-        .eq-panel {
-            background: var(--surface-light);
+        .eq-panel-mini {
+            width: 100%;
+            background: rgba(255,255,255,0.02);
             border-radius: var(--radius-sm);
-            padding: 14px;
+            padding: 12px 14px;
             display: none;
             flex-direction: column;
             gap: 8px;
-            margin-top: 6px;
+            border: 1px solid rgba(255,255,255,0.04);
         }
-        .eq-panel.visible { display: flex; }
+        .eq-panel-mini.visible { display: flex; }
 
         .eq-presets {
             display: flex;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
+            justify-content: center;
         }
         .eq-preset {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
             color: var(--text-secondary);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.65rem;
             cursor: pointer;
             transition: all var(--transition);
         }
@@ -327,7 +452,7 @@
         }
         .eq-sliders {
             display: flex;
-            gap: 6px;
+            gap: 5px;
             justify-content: space-between;
         }
         .eq-band {
@@ -340,36 +465,110 @@
             writing-mode: vertical-lr;
             direction: rtl;
             width: 100%;
-            height: 90px;
+            height: 70px;
             accent-color: var(--accent);
         }
         .eq-label {
-            font-size: 0.6rem;
+            font-size: 0.55rem;
             color: var(--text-secondary);
-            margin-top: 4px;
+            margin-top: 3px;
+        }
+
+        /* Плейлист - выезжающая панель */
+        .playlist-panel {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%) translateX(calc(100% + 40px));
+            width: 340px;
+            max-height: 600px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform var(--transition), opacity var(--transition);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .playlist-panel.visible {
+            transform: translateY(-50%) translateX(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        @media (max-width: 768px) {
+            .playlist-panel {
+                position: fixed;
+                right: 10px;
+                top: 50%;
+                width: calc(100vw - 100px);
+                max-width: 340px;
+                transform: translateY(-50%) translateX(calc(100% + 60px));
+            }
+            .playlist-panel.visible {
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        .playlist-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--surface-light);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-weight: 500;
+            font-size: 0.95rem;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .playlist-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .playlist-close:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.05);
         }
 
         .playlist-list {
             flex: 1;
             overflow-y: auto;
-            padding: 8px 12px;
+            padding: 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
         }
+        .playlist-list::-webkit-scrollbar { width: 4px; }
+        .playlist-list::-webkit-scrollbar-track { background: transparent; }
+        .playlist-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
         .playlist-item {
             display: flex;
             align-items: center;
-            padding: 10px 12px;
-            border-radius: 24px;
-            background: rgba(255,255,255,0.02);
+            padding: 9px 10px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.01);
             cursor: pointer;
             transition: all var(--transition);
             border: 1px solid transparent;
+            font-size: 0.85rem;
+            gap: 8px;
         }
         .playlist-item:hover {
-            background: rgba(255,255,255,0.05);
-            border-color: rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.08);
         }
         .playlist-item.active {
             background: rgba(193, 126, 160, 0.12);
@@ -378,68 +577,203 @@
         .playlist-item.dragging { opacity: 0.4; }
         .playlist-item.drag-over {
             border-top: 2px solid var(--accent);
-            padding-top: 12px;
+            padding-top: 11px;
+            background: rgba(193, 126, 160, 0.06);
         }
         .drag-handle {
             cursor: grab;
             color: var(--text-secondary);
-            opacity: 0.4;
-            margin-right: 10px;
+            opacity: 0.3;
+            font-size: 0.8rem;
             transition: opacity 0.2s;
+            flex-shrink: 0;
         }
         .drag-handle:hover { opacity: 1; color: var(--accent); }
         .track-num {
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
-            margin-right: 10px;
-            min-width: 24px;
+            min-width: 22px;
+            text-align: center;
+            flex-shrink: 0;
         }
         .track-name {
             flex: 1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            font-size: 0.9rem;
         }
         .track-dur {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
-            margin-left: 12px;
+            flex-shrink: 0;
         }
         .remove-btn {
             background: none;
             border: none;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 4px;
-            margin-left: 8px;
-            opacity: 0.5;
+            padding: 2px 4px;
+            opacity: 0;
             transition: opacity 0.2s;
+            flex-shrink: 0;
         }
-        .remove-btn:hover { opacity: 1; color: var(--accent); }
+        .playlist-item:hover .remove-btn { opacity: 0.5; }
+        .remove-btn:hover { opacity: 1 !important; color: #e0556a; }
+
+        .playlist-footer {
+            display: flex;
+            gap: 6px;
+            padding: 10px 12px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .btn-mini {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 14px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-mini:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--accent);
+            color: var(--text);
+        }
 
         .empty-playlist {
             text-align: center;
             color: var(--text-secondary);
-            padding: 40px;
-            font-size: 0.95rem;
+            padding: 30px;
+            font-size: 0.9rem;
         }
 
         .file-input { display: none; }
 
-        @media (max-width: 700px) {
-            .app { flex-direction: column; align-items: center; }
-            .player-card, .playlist-panel { max-width: 100%; flex: 1 1 auto; }
+        .playlist-toggle {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            z-index: 3;
         }
+        .playlist-toggle:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            border-color: var(--accent);
+        }
+        .playlist-toggle.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+
+        /* Анимированный гамбургер */
+        .playlist-toggle {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            z-index: 3;
+            overflow: visible;
+        }
+        
+        .playlist-toggle:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+            transform: scale(1.05);
+        }
+        
+        .playlist-toggle:active {
+            transform: scale(0.95);
+        }
+        
+        .playlist-toggle.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        
+        /* Контейнер для SVG — обеспечивает идеальное центрирование */
+        .playlist-toggle svg {
+            display: block;
+        }
+        
+        /* SVG-линии гамбургера */
+        .playlist-toggle .bar {
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        
+        .playlist-toggle.active .bar-1 {
+            transform: translateY(6px) rotate(45deg);
+        }
+        
+        .playlist-toggle.active .bar-2 {
+            opacity: 0;
+        }
+        
+        .playlist-toggle.active .bar-3 {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
     </style>
 </head>
 <body>
 <div class="app">
-    <!-- Левая карточка плеера -->
-    <div class="player-card">
-        <div class="cover" id="coverArt">🎵</div>
-        <div class="track-title" id="trackTitle">Выберите трек</div>
-        <div class="track-artist" id="trackArtist">Нет активного трека</div>
+    <!-- Центральный iPod-плеер -->
+    <div class="ipod" id="ipodPlayer">
+        <button class="playlist-toggle" id="playlistToggle" title="Плейлист">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Три полоски -->
+                <line class="bar bar-1" x1="4" y1="6" x2="20" y2="6"/>
+                <line class="bar bar-2" x1="4" y1="12" x2="20" y2="12"/>
+                <line class="bar bar-3" x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="cover" id="coverArt">
+            <canvas id="visualizer" width="200" height="200"></canvas>
+            <span class="cover-letter" id="coverLetter">🎵</span>
+        </div>
+
+        <div class="track-info">
+            <div class="track-title" id="trackTitle">Выберите трек</div>
+            <div class="track-artist" id="trackArtist">Нет активного трека</div>
+            <div class="track-counter" id="trackCounter">—</div>
+        </div>
 
         <div class="progress-section">
             <span class="time-label" id="timeCurrent">0:00</span>
@@ -454,42 +788,68 @@
         <div class="controls">
             <button class="ctrl-btn" id="shuffleBtn" title="Перемешать">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l5 5" />
+                    <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l5 5"/>
                 </svg>
             </button>
-            <button class="ctrl-btn" id="prevBtn">⏮</button>
+            <button class="ctrl-btn" id="prevBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                </svg>
+            </button>
             <button class="play-btn" id="playBtn">
                 <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" id="playIcon">
                     <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
                 </svg>
             </button>
-            <button class="ctrl-btn" id="nextBtn">⏭</button>
+            <button class="ctrl-btn" id="nextBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                </svg>
+            </button>
             <button class="ctrl-btn" id="repeatBtn" title="Повтор">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 014-4h14" />
-                    <path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 01-4 4H3" />
+                    <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/>
+                    <path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
                 </svg>
             </button>
         </div>
 
-        <div class="extra-actions">
-            <div class="volume-control">
-                <span class="volume-icon" id="volumeIcon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                        <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07" />
+        <div class="bottom-row">
+            <!-- Громкость -->
+            <div class="action-pill" id="volumeControl">
+                <span class="action-pill-icon" id="volumeIcon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M19.07 4.93a10 10 0 010 14.14"/>
+                        <path d="M15.54 8.46a5 5 0 010 7.07"/>
                     </svg>
                 </span>
-                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.02" value="0.8" title="Громкость">
+                <input type="range" class="action-pill-slider" id="volumeSlider" min="0" max="1" step="0.02" value="0.8" title="Громкость">
             </div>
-            <button class="btn-icon" id="eqToggleBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M4 6h16M4 12h16M4 18h16"/>
-                                    <circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="12" cy="18" r="2"/>
-                                </svg>
-                                EQ</button>
+            
+            <!-- Эквалайзер -->
+            <div class="action-pill" id="eqPill">
+                <span class="action-pill-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                        <circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="12" cy="18" r="2"/>
+                    </svg>
+                </span>
+                <span class="action-pill-text">EQ</span>
+            </div>
+            
+            <!-- Добавить файлы -->
+            <div class="action-pill" id="addFilesPill">
+                <span class="action-pill-icon">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                    </svg>
+                </span>
+                <span class="action-pill-text">Файлы</span>
+            </div>
         </div>
 
-        <div class="eq-panel" id="eqPanel">
+        <div class="eq-panel-mini" id="eqPanel">
             <div class="eq-presets" id="eqPresets">
                 <button class="eq-preset active" data-preset="flat">Flat</button>
                 <button class="eq-preset" data-preset="rock">Rock</button>
@@ -504,24 +864,28 @@
         </div>
     </div>
 
-    <!-- Правая панель плейлиста -->
-    <div class="playlist-panel">
+    <!-- Выезжающая панель плейлиста -->
+    <div class="playlist-panel" id="playlistPanel">
         <div class="playlist-header">
-            <span class="title">Плейлист</span>
-            <div class="btn-group">
-                <button class="btn-icon" id="addFilesBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                        <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
-                                    </svg></button>
-                <button class="btn-icon" id="addFolderBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                        <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
-                                    </svg></button>
-                <button class="btn-icon" id="clearPlaylistBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aa648c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 4V2h8v2"/>
-                                    </svg></button>
+            <span>Плейлист</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+                <span id="playlistCount" style="font-size:0.7rem;color:var(--text-secondary);">0 треков</span>
+                <button class="playlist-close" id="playlistClose" title="Закрыть">✕</button>
             </div>
         </div>
         <div class="playlist-list" id="playlist">
             <div class="empty-playlist">Плейлист пуст<br><small>Добавьте аудиофайлы</small></div>
+        </div>
+        <div class="playlist-footer">
+            <button class="btn-mini" id="addFilesBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                                </svg> </button>
+            <button class="btn-mini" id="addFolderBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
+                                </svg> </button>
+            <button class="btn-mini" id="clearPlaylistBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aa648c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 4V2h8v2"/>
+                                </svg> </button>
         </div>
     </div>
 </div>
@@ -556,6 +920,12 @@
             this.comp = this.ctx.createDynamicsCompressor();
             this.comp.threshold.value = -24; this.comp.knee.value = 30; this.comp.ratio.value = 12;
             this.comp.attack.value = 0.003; this.comp.release.value = 0.25;
+            
+            // Создаём анализатор для визуализации
+            this.analyser = this.ctx.createAnalyser();
+            this.analyser.fftSize = 256;
+            this.analyser.smoothingTimeConstant = 0.8;
+            
             this.bands = this.freqs.map(f => {
                 const b = this.ctx.createBiquadFilter();
                 b.type = 'peaking'; b.frequency.value = f; b.Q.value = 1; b.gain.value = 0;
@@ -564,7 +934,9 @@
             for (let i = 0; i < this.bands.length - 1; i++) this.bands[i].connect(this.bands[i + 1]);
             this.bands[this.bands.length - 1].connect(this.comp);
             this.comp.connect(this.gain);
-            this.gain.connect(this.ctx.destination);
+            // Подключаем анализатор ПОСЛЕ gain, чтобы визуализация отражала финальный звук
+            this.gain.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination);
         }
         setPreset(name) {
             const g = this.presets[name];
@@ -625,54 +997,148 @@
             this.dragSrc = null;
             this.dragOver = null;
             this.shuffle = false;
-            this.repeat = 0; // 0-off, 1-one, 2-all
+            this.repeat = 0;
             this.seeking = false;
+            this.playlistVisible = false;
+            this.animationFrame = null;
             this.init();
         }
 
         init() {
             this.$ = id => document.getElementById(id);
+            this.ipod = this.$('ipodPlayer');
             this.pBtn = this.$('playBtn');
             this.pIcon = this.$('playIcon');
             this.progressBar = this.$('progressBar');
             this.progressFill = this.$('progressFill');
-            this.thumb = this.$('progressThumb');
             this.timeCur = this.$('timeCurrent');
             this.timeDur = this.$('timeDuration');
             this.titleEl = this.$('trackTitle');
             this.artistEl = this.$('trackArtist');
+            this.counterEl = this.$('trackCounter');
             this.coverEl = this.$('coverArt');
+            this.playlistPanel = this.$('playlistPanel');
             this.playlistEl = this.$('playlist');
+            this.playlistCount = this.$('playlistCount');
             this.eqPanel = this.$('eqPanel');
             this.eqPresets = this.$('eqPresets');
             this.eqSliders = this.$('eqSliders');
             this.volSlider = this.$('volumeSlider');
             this.shuffleBtn = this.$('shuffleBtn');
             this.repeatBtn = this.$('repeatBtn');
+            this.playlistToggle = this.$('playlistToggle');
 
+            // События
             this.pBtn.addEventListener('click', () => this.toggle());
             this.$('prevBtn').addEventListener('click', () => this.prev());
             this.$('nextBtn').addEventListener('click', () => this.next());
-            this.$('addFilesBtn').addEventListener('click', () => this.$('fileInput').click());
+            this.$('addFilesPill').addEventListener('click', () => this.$('fileInput').click());
             this.$('addFolderBtn').addEventListener('click', () => this.$('folderInput').click());
-            this.$('clearPlaylistBtn').addEventListener('click', () => { if (confirm('Очистить?')) this.clearAll(); });
-            this.$('eqToggleBtn').addEventListener('click', () => this.eqPanel.classList.toggle('visible'));
+            this.$('clearPlaylistBtn').addEventListener('click', () => { if (confirm('Очистить плейлист?')) this.clearAll(); });
+            this.$('eqPill').addEventListener('click', () => {
+                this.$('eqPill').classList.toggle('active');
+                this.eqPanel.classList.toggle('visible');
+            });
             this.$('fileInput').addEventListener('change', e => this.loadFiles(e.target.files));
             this.$('folderInput').addEventListener('change', e => this.loadFiles(e.target.files));
             this.shuffleBtn.addEventListener('click', () => this.toggleShuffle());
             this.repeatBtn.addEventListener('click', () => this.toggleRepeat());
             this.volSlider.addEventListener('input', e => this.audio.setVolume(parseFloat(e.target.value)));
+            this.playlistToggle.addEventListener('click', () => this.togglePlaylist());
+            this.$('playlistClose').addEventListener('click', () => this.hidePlaylist());
+
+            // Прогресс-бар
             this.progressBar.addEventListener('mousedown', e => this.startSeek(e));
             window.addEventListener('mousemove', e => this.moveSeek(e));
             window.addEventListener('mouseup', e => this.endSeek(e));
+
             this.playlistEl.addEventListener('click', e => {
                 const item = e.target.closest('.playlist-item');
                 if (!item || e.target.closest('.drag-handle') || e.target.closest('.remove-btn')) return;
                 this.playIdx(parseInt(item.dataset.index));
             });
+
             this.buildEQ();
             this.dragInit();
             this.setupKeyboard();
+
+            // Обновление иконки громкости
+            const updateVolumeIcon = () => {
+                const vol = parseFloat(this.volSlider.value);
+                const icon = this.$('volumeIcon');
+                
+                if (vol === 0) {
+                    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>`;
+                } else if (vol < 0.33) {
+                    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                    </svg>`;
+                } else if (vol < 0.66) {
+                    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>`;
+                } else {
+                    icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>`;
+                }
+            };
+            
+            this.volSlider.addEventListener('input', () => {
+                this.audio.setVolume(parseFloat(this.volSlider.value));
+                updateVolumeIcon();
+            });
+            
+            updateVolumeIcon();
+
+            // Плавное раскрытие ползунка при фокусе
+            this.volSlider.addEventListener('focus', () => {
+                this.volSlider.style.width = '70px';
+                this.volSlider.style.opacity = '1';
+            });
+            
+            this.volSlider.addEventListener('blur', () => {
+                if (!this.volSlider.parentElement.matches(':hover')) {
+                    this.volSlider.style.width = '0';
+                    this.volSlider.style.opacity = '0';
+                }
+            });
+            
+            this.volSlider.addEventListener('touchstart', () => {
+                this.volSlider.style.width = '70px';
+                this.volSlider.style.opacity = '1';
+            });
+        }
+
+        togglePlaylist() {
+            if (this.playlistVisible) {
+                this.hidePlaylist();
+            } else {
+                this.showPlaylist();
+            }
+        }
+
+        showPlaylist() {
+            this.playlistVisible = true;
+            this.playlistPanel.classList.add('visible');
+            this.playlistToggle.classList.add('active');
+            this.ipod.classList.add('playlist-open');
+        }
+
+        hidePlaylist() {
+            this.playlistVisible = false;
+            this.playlistPanel.classList.remove('visible');
+            this.playlistToggle.classList.remove('active');
+            this.ipod.classList.remove('playlist-open');
         }
 
         setupKeyboard() {
@@ -696,6 +1162,7 @@
                     case 'Escape': e.preventDefault(); this.stop(); break;
                     case 'KeyO': case 'KeyA': if (e.ctrlKey) { e.preventDefault(); this.$('fileInput').click(); } break;
                     case 'KeyF': if (e.ctrlKey) { e.preventDefault(); this.$('folderInput').click(); } break;
+                    case 'KeyP': if (e.ctrlKey) { e.preventDefault(); this.togglePlaylist(); } break;
                 }
             });
         }
@@ -721,9 +1188,14 @@
         toggleRepeat() {
             this.repeat = (this.repeat + 1) % 3;
             this.repeatBtn.classList.remove('active');
-            if (this.repeat === 1) this.repeatBtn.innerHTML = '<span style="font-size:0.7rem;">1</span>';
-            else if (this.repeat === 2) this.repeatBtn.innerHTML = '<span style="font-size:0.7rem;">∞</span>';
-            else this.repeatBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>`;
+            const icon = this.repeatBtn.querySelector('svg');
+            if (this.repeat === 1) {
+                this.repeatBtn.innerHTML = '<span style="font-size:0.8rem;font-weight:600;">1</span>';
+            } else if (this.repeat === 2) {
+                this.repeatBtn.innerHTML = '<span style="font-size:0.8rem;font-weight:600;">∞</span>';
+            } else {
+                this.repeatBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>';
+            }
             this.repeatBtn.classList.toggle('active', this.repeat > 0);
         }
 
@@ -748,9 +1220,7 @@
         updateSeek(e) {
             const rect = this.progressBar.getBoundingClientRect();
             const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            const wasPlaying = this.playing;
             this.audio.seek(pct * this.audio.dur());
-            if (wasPlaying && !this.audio.playing) { this.audio.play(this.audio.buffer); }
             this.tick();
         }
 
@@ -775,6 +1245,88 @@
                     this.eqSliders.querySelectorAll('.eq-slider').forEach((sl, i) => sl.value = g[i]);
                 });
             });
+        }
+
+        drawVisualizer() {
+            if (!this.audio.analyser || !this.playing) {
+                // Если не играет - плавно затухаем
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                    this.animationFrame = null;
+                }
+                return;
+            }
+            
+            const canvas = this.$('visualizer');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            const bufferLength = this.audio.analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            this.audio.analyser.getByteFrequencyData(dataArray);
+            
+            // Очищаем canvas с прозрачностью для эффекта следа
+            ctx.fillStyle = 'rgba(20, 15, 28, 0.3)';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Рисуем круговую визуализацию
+            const barCount = 64;
+            const step = Math.floor(bufferLength / barCount);
+            const maxRadius = 90;
+            const minRadius = 45;
+            
+            for (let i = 0; i < barCount; i++) {
+                const dataIndex = i * step;
+                let value = 0;
+                
+                // Усредняем значения для более плавной визуализации
+                for (let j = 0; j < step; j++) {
+                    value += dataArray[dataIndex + j] || 0;
+                }
+                value = value / step / 255;
+                
+                const angle = (i / barCount) * Math.PI * 2 - Math.PI / 2;
+                const barHeight = value * (maxRadius - minRadius) + 2;
+                
+                const x1 = centerX + Math.cos(angle) * minRadius;
+                const y1 = centerY + Math.sin(angle) * minRadius;
+                const x2 = centerX + Math.cos(angle) * (minRadius + barHeight);
+                const y2 = centerY + Math.sin(angle) * (minRadius + barHeight);
+                
+                // Градиент цвета от акцентного к фиолетовому
+                const hue = 290 + (value * 60); // от 290 до 350 градусов
+                const saturation = 60 + (value * 40);
+                const lightness = 50 + (value * 30);
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${0.7 + value * 0.3})`;
+                ctx.lineWidth = 2 + value * 2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+            
+            // Внутренний круг с пульсацией
+            const averageValue = dataArray.reduce((a, b) => a + b, 0) / bufferLength / 255;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, minRadius - 5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(20, 15, 28, ${0.5 + averageValue * 0.3})`;
+            ctx.fill();
+            
+            // Внешнее свечение
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, minRadius + 2, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(193, 126, 160, ${0.1 + averageValue * 0.2})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            
+            this.animationFrame = requestAnimationFrame(() => this.drawVisualizer());
         }
 
         async loadFiles(files) {
@@ -846,12 +1398,17 @@
                 this.audio.pause();
                 clearInterval(this.timer);
                 this.playing = false;
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                    this.animationFrame = null;
+                }
             } else {
                 if (this.audio.buffer) {
                     this.audio.play(this.audio.buffer);
                     this.playing = true;
                     this.timer = setInterval(() => this.tick(), 50);
                     this.checkEnd();
+                    this.drawVisualizer();
                 }
             }
             this.updatePlayButton();
@@ -861,6 +1418,10 @@
             this.audio.stop();
             this.playing = false;
             clearInterval(this.timer);
+            if (this.animationFrame) {
+                cancelAnimationFrame(this.animationFrame);
+                this.animationFrame = null;
+            }
             this.updatePlayButton();
             this.progressFill.style.width = '0%';
             this.timeCur.textContent = '0:00';
@@ -903,6 +1464,10 @@
                 this.progressFill.style.width = (ct/d*100) + '%';
                 this.timeCur.textContent = this.fmt(ct);
             }
+            // Запускаем визуализацию при каждом тике
+            if (!this.animationFrame && this.playing) {
+                this.drawVisualizer();
+            }
         }
 
         updateInfo() {
@@ -911,15 +1476,25 @@
                 this.titleEl.textContent = t.title;
                 this.artistEl.textContent = t.artist;
                 this.timeDur.textContent = this.fmt(t.duration || this.audio.dur());
-                this.coverEl.textContent = t.title.charAt(0).toUpperCase();
+                this.counterEl.textContent = `${this.idx + 1} / ${this.tracks.length}`;
+                
+                const letter = this.$('coverLetter');
+                if (letter) {
+                    letter.textContent = t.title.charAt(0).toUpperCase();
+                }
                 this.coverEl.classList.add('playing');
             } else {
                 this.titleEl.textContent = 'Выберите трек';
                 this.artistEl.textContent = 'Нет активного трека';
                 this.timeDur.textContent = '0:00';
+                this.counterEl.textContent = '—';
                 this.progressFill.style.width = '0%';
                 this.timeCur.textContent = '0:00';
-                this.coverEl.textContent = '🎵';
+                
+                const letter = this.$('coverLetter');
+                if (letter) {
+                    letter.textContent = '🎵';
+                }
                 this.coverEl.classList.remove('playing');
             }
         }
@@ -931,6 +1506,7 @@
         }
 
         renderPlaylist() {
+            this.playlistCount.textContent = `${this.tracks.length} треков`;
             if (!this.tracks.length) {
                 this.playlistEl.innerHTML = '<div class="empty-playlist">Плейлист пуст<br><small>Добавьте аудиофайлы</small></div>';
                 return;
