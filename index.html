@@ -1197,6 +1197,8 @@
             this.playing = false;
             this.timer = null;
             this.cache = new Map();
+            this.cacheLimit = 15; // Держим в памяти 15 последних треков
+            this.cacheOrder = []; // Порядок использования (для LRU)
             this.dragSrc = null;
             this.dragOver = null;
             this.shuffle = false;
@@ -1674,12 +1676,13 @@
             this.idx = i;
             const t = this.tracks[i];
             try {
-                let buf = this.cache.get(t.url);
+                let buf = this.getFromCache(t.url);
                 if (!buf) {
-                    this.titleEl.textContent = 'Загрузка...';
+                    this.titleEl.textContent = 'Декодирование...';
+                    this.artistEl.textContent = 'Подождите...';
                     const resp = await fetch(t.url);
                     buf = await this.audio.decode(await resp.arrayBuffer());
-                    this.cache.set(t.url, buf);
+                    this.addToCache(t.url, buf);
                     t.duration = buf.duration;
                 }
                 this.audio.play(buf);
@@ -1956,6 +1959,46 @@
                     this.remove(idx);
                 }
             });
+        }
+
+        // Добавить буфер в кеш с LRU-логикой
+        addToCache(url, buffer) {
+            // Если уже есть — просто обновляем позицию в порядке использования
+            if (this.cache.has(url)) {
+                this.cacheOrder = this.cacheOrder.filter(u => u !== url);
+                this.cacheOrder.push(url);
+                return;
+            }
+            
+            // Если кеш переполнен — удаляем самый старый
+            while (this.cacheOrder.length >= this.cacheLimit) {
+                const oldUrl = this.cacheOrder.shift();
+                this.cache.delete(oldUrl);
+                console.log('🗑️ Выгружен из кеша:', oldUrl);
+            }
+            
+            // Добавляем новый
+            this.cache.set(url, buffer);
+            this.cacheOrder.push(url);
+            console.log(`📦 Кеш: ${this.cacheOrder.length}/${this.cacheLimit} треков`);
+        }
+        
+        // Получить буфер из кеша (с обновлением LRU-порядка)
+        getFromCache(url) {
+            if (!this.cache.has(url)) return null;
+            
+            // Перемещаем в конец (как "недавно использованный")
+            this.cacheOrder = this.cacheOrder.filter(u => u !== url);
+            this.cacheOrder.push(url);
+            
+            return this.cache.get(url);
+        }
+        
+        // Очистить кеш полностью
+        clearCache() {
+            this.cache.clear();
+            this.cacheOrder = [];
+            console.log('🗑️ Кеш полностью очищен');
         }
     }
 
