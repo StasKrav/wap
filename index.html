@@ -1484,17 +1484,21 @@
         }
 
         toggleRepeat() {
-            this.repeat = (this.repeat + 1) % 3;
-            this.repeatBtn.classList.remove('active');
-            const icon = this.repeatBtn.querySelector('svg');
+            this.repeat = (this.repeat + 1) % 3; // 0 → 1 → 2 → 0
+            
             if (this.repeat === 1) {
+                // Repeat ONE
                 this.repeatBtn.innerHTML = '<span style="font-size:0.8rem;font-weight:600;">1</span>';
+                this.repeatBtn.classList.add('active');
             } else if (this.repeat === 2) {
+                // Repeat ALL
                 this.repeatBtn.innerHTML = '<span style="font-size:0.8rem;font-weight:600;">∞</span>';
+                this.repeatBtn.classList.add('active');
             } else {
+                // Без повтора
                 this.repeatBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>';
+                this.repeatBtn.classList.remove('active');
             }
-            this.repeatBtn.classList.toggle('active', this.repeat > 0);
         }
 
         startSeek(e) {
@@ -1547,7 +1551,6 @@
 
         drawVisualizer() {
             if (!this.audio.analyser || !this.playing) {
-                // Если не играет - плавно затухаем
                 if (this.animationFrame) {
                     cancelAnimationFrame(this.animationFrame);
                     this.animationFrame = null;
@@ -1568,61 +1571,48 @@
             const dataArray = new Uint8Array(bufferLength);
             this.audio.analyser.getByteFrequencyData(dataArray);
             
-            // Очищаем canvas с прозрачностью для эффекта следа
-            ctx.fillStyle = 'rgba(20, 15, 28, 0.3)';
+            // Полупрозрачное очищение для следа
+            ctx.fillStyle = 'rgba(11, 13, 23, 0.2)';
             ctx.fillRect(0, 0, width, height);
             
-            // Рисуем круговую визуализацию
-            const barCount = 120;
-            const step = Math.floor(bufferLength / barCount);
-            const maxRadius = 90;
-            const minRadius = 45;
+            // Средняя громкость для пульсации
+            const average = dataArray.reduce((a, b) => a + b, 0) / bufferLength / 255;
             
-            for (let i = 0; i < barCount; i++) {
-                const dataIndex = i * step;
-                let value = 0;
-                
-                // Усредняем значения для более плавной визуализации
-                for (let j = 0; j < step; j++) {
-                    value += dataArray[dataIndex + j] || 0;
-                }
-                value = value / step / 255;
-                
-                const angle = (i / barCount) * Math.PI * 2 - Math.PI / 2;
-                const barHeight = value * (maxRadius - minRadius) + 2;
-                
-                const x1 = centerX + Math.cos(angle) * minRadius;
-                const y1 = centerY + Math.sin(angle) * minRadius;
-                const x2 = centerX + Math.cos(angle) * (minRadius + barHeight);
-                const y2 = centerY + Math.sin(angle) * (minRadius + barHeight);
-                
-                // Градиент цвета от акцентного к фиолетовому
-                const hue = 290 + (value * 60); // от 290 до 350 градусов
-                const saturation = 60 + (value * 40);
-                const lightness = 50 + (value * 30);
+            // Пульсирующие кольца
+            for (let ring = 0; ring < 3; ring++) {
+                const ringRadius = 50 + ring * 25 + Math.sin(Date.now() * 0.003 + ring) * 5;
+                const pulseRadius = ringRadius + average * 15;
                 
                 ctx.beginPath();
-                ctx.moveTo(x1, y1);
-                ctx.lineTo(x2, y2);
-                ctx.strokeStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${0.7 + value * 0.3})`;
-                ctx.lineWidth = 2 + value * 2;
-                ctx.lineCap = 'round';
+                ctx.arc(centerX, centerY, pulseRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(193, 126, 160, ${0.3 - ring * 0.1})`;
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             }
             
-            // Внутренний круг с пульсацией
-            const averageValue = dataArray.reduce((a, b) => a + b, 0) / bufferLength / 255;
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, minRadius - 5, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(20, 15, 28, ${0.5 + averageValue * 0.3})`;
-            ctx.fill();
+            // Частицы по кругу
+            const particleCount = 60;
+            for (let i = 0; i < particleCount; i++) {
+                const dataIndex = Math.floor(i * bufferLength / particleCount);
+                const value = dataArray[dataIndex] / 255;
+                
+                const angle = (i / particleCount) * Math.PI * 2 + Date.now() * 0.0005;
+                const radius = 55 + value * 35;
+                
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 1.5 + value * 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${280 + value * 60}, 70%, ${50 + value * 30}%, ${0.6 + value * 0.4})`;
+                ctx.fill();
+            }
             
-            // Внешнее свечение
+            // Центральная точка
             ctx.beginPath();
-            ctx.arc(centerX, centerY, minRadius + 2, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(193, 126, 160, ${0.1 + averageValue * 0.2})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
+            ctx.arc(centerX, centerY, 3 + average * 5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(193, 126, 160, ${0.5 + average * 0.5})`;
+            ctx.fill();
             
             this.animationFrame = requestAnimationFrame(() => this.drawVisualizer());
         }
@@ -1631,13 +1621,20 @@
         async playIdx(i) {
             if (i < 0 || i >= this.tracks.length) return;
             await this.audio.init();
+            
+            // Очищаем все предыдущие таймеры
             clearInterval(this.timer);
+            this.timer = null;
+            if (this.animationFrame) {
+                cancelAnimationFrame(this.animationFrame);
+                this.animationFrame = null;
+            }
+            
             this.idx = i;
             const t = this.tracks[i];
             try {
                 let buf = this.getFromCache(t.url);
                 if (!buf) {
-                    // Без технических надписей, просто ждём
                     const resp = await fetch(t.url);
                     buf = await this.audio.decode(await resp.arrayBuffer());
                     this.addToCache(t.url, buf);
@@ -1649,13 +1646,16 @@
                 this.updateInfo();
                 this.renderPlaylist();
                 
+                // Запускаем только ОДИН таймер
+                this.timer = setInterval(() => this.tick(), 50);
+                
+                // Запускаем проверку окончания с задержкой
                 setTimeout(() => {
                     if (this.playing) {
                         this.checkEnd();
                     }
                 }, 200);
                 
-                this.timer = setInterval(() => this.tick(), 50);
             } catch(e) {
                 console.error(e);
                 this.next();
@@ -1669,7 +1669,6 @@
                 const duration = this.audio.dur();
                 const currentTime = this.audio.time();
                 
-                // Игнорируем если длительность неизвестна или трек только начался
                 if (duration <= 0 || currentTime < 0.5) {
                     requestAnimationFrame(loop);
                     return;
@@ -1677,13 +1676,39 @@
                 
                 if (currentTime >= duration - 0.1) {
                     if (this.repeat === 1) {
+                        // Repeat ONE — повторить ровно один раз и остановиться
                         this.audio.seek(0);
-                        if (!this.audio.playing) this.audio.play(this.audio.buffer);
-                    } else {
+                        this.repeat = 0; // Сбрасываем режим после использования
+                        this.repeatBtn.classList.remove('active');
+                        // Восстанавливаем иконку
+                        const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>';
+                        this.repeatBtn.innerHTML = svg;
+                        
+                        if (!this.audio.playing) {
+                            this.audio.play(this.audio.buffer);
+                            this.playing = true;
+                        }
+                        // Продолжаем loop для отслеживания конца второго проигрывания
+                        requestAnimationFrame(loop);
+                        return;
+                        
+                    } else if (this.repeat === 2) {
+                        // Repeat ALL — бесконечно зацикливаем
                         this.next();
+                        return;
+                        
+                    } else if (this.idx < this.tracks.length - 1) {
+                        // Есть следующий трек
+                        this.next();
+                        return;
+                        
+                    } else {
+                        // Последний трек, repeat выключен — останавливаем
+                        this.stop();
+                        return;
                     }
-                    return;
                 }
+                
                 requestAnimationFrame(loop);
             };
             requestAnimationFrame(loop);
@@ -1691,7 +1716,12 @@
 
         toggle() {
             if (!this.tracks.length) return;
-            if (this.idx < 0) { this.playIdx(0); return; }
+            
+            if (this.idx < 0) { 
+                this.playIdx(0); 
+                return; 
+            }
+            
             if (this.playing) {
                 this.audio.pause();
                 clearInterval(this.timer);
@@ -1701,7 +1731,12 @@
                     this.animationFrame = null;
                 }
             } else {
-                if (this.audio.buffer) {
+                // Если плеер остановлен после окончания трека
+                if (!this.audio.buffer || this.audio.time() >= this.audio.dur() - 0.1) {
+                    // Начинаем текущий трек заново
+                    this.playIdx(this.idx);
+                } else {
+                    // Продолжаем с места остановки
                     this.audio.play(this.audio.buffer);
                     this.playing = true;
                     this.timer = setInterval(() => this.tick(), 50);
@@ -1715,11 +1750,22 @@
         stop() {
             this.audio.stop();
             this.playing = false;
+            
+            // Сбрасываем repeat one если был активен
+            if (this.repeat === 1) {
+                this.repeat = 0;
+                this.repeatBtn.classList.remove('active');
+                this.repeatBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>';
+            }
+            
             clearInterval(this.timer);
+            this.timer = null;
+            
             if (this.animationFrame) {
                 cancelAnimationFrame(this.animationFrame);
                 this.animationFrame = null;
             }
+            
             this.updatePlayButton();
             this.progressFill.style.width = '0%';
             this.timeCur.textContent = '0:00';
@@ -1727,30 +1773,39 @@
 
         next() {
             if (!this.tracks.length) return;
+            
             if (this.shuffle && this.repeat !== 1) {
                 let newIdx = Math.floor(Math.random() * this.tracks.length);
-                if (newIdx === this.idx && this.tracks.length > 1) newIdx = (newIdx + 1) % this.tracks.length;
+                if (newIdx === this.idx && this.tracks.length > 1) {
+                    newIdx = (newIdx + 1) % this.tracks.length;
+                }
                 this.playIdx(newIdx);
             } else if (this.repeat === 2 && this.idx === this.tracks.length - 1) {
+                // Только при repeat all зацикливаем
                 this.playIdx(0);
             } else if (this.idx < this.tracks.length - 1) {
                 this.playIdx(this.idx + 1);
             } else {
+                // Последний трек без repeat — останавливаем
                 this.stop();
             }
         }
 
         prev() {
             if (!this.tracks.length) return;
+            
+            // Если прошло больше 3 секунд - перематываем на начало
             if (this.audio.time() > 3) {
                 this.audio.seek(0);
                 return;
             }
+            
             if (this.shuffle && this.repeat !== 1) {
                 this.playIdx(Math.floor(Math.random() * this.tracks.length));
             } else if (this.idx > 0) {
                 this.playIdx(this.idx - 1);
-            } else if (this.repeat === 2) {
+            } else {
+                // Первый трек - переходим на последний
                 this.playIdx(this.tracks.length - 1);
             }
         }
@@ -1799,10 +1854,10 @@
             const letter = this.$('coverLetter');
             const canvas = this.$('visualizer');
             
+            // Всегда скрываем букву
+            if (letter) letter.style.display = 'none';
+            
             if (track.coverUrl) {
-                // Есть обложка — показываем её вместо буквы
-                if (letter) letter.style.display = 'none';
-                
                 // Создаём фоновое изображение для плеера
                 const img = new Image();
                 img.onload = () => {
@@ -1813,20 +1868,14 @@
                     ctx.globalAlpha = 1.0;
                 };
                 img.src = track.coverUrl;
-            } else {
-                // Нет обложки — показываем букву
-                if (letter) {
-                    letter.style.display = '';
-                    letter.textContent = track.title.charAt(0).toUpperCase();
-                }
             }
+            // Если нет обложки — просто ничего не делаем, визуализация уже работает
         }
         
         resetCoverArt() {
             const letter = this.$('coverLetter');
             if (letter) {
-                letter.style.display = '';
-                letter.textContent = '🎵';
+                letter.style.display = 'none';
             }
         }
 
