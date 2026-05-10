@@ -1353,12 +1353,12 @@
                 if (!audioFiles.length) return;
                 await this.audio.init();
                 
-                const originalTitle = this.titleEl.textContent;
-                this.titleEl.textContent = `Обработка ${audioFiles.length} файлов...`;
-                
                 for (let i = 0; i < audioFiles.length; i++) {
                     const file = audioFiles[i];
-                    this.counterEl.textContent = `Загрузка: ${i + 1}/${audioFiles.length}`;
+                    // Минимальное обновление счётчика
+                    if (audioFiles.length > 1) {
+                        this.counterEl.textContent = `+${i + 1}/${audioFiles.length}`;
+                    }
                     
                     const track = this.createTrackFromFile(file);
                     this.tracks.push(track);
@@ -1366,8 +1366,6 @@
                 
                 if (this.idx < 0 && this.tracks.length) await this.playIdx(0);
                 this.renderPlaylist();
-                this.titleEl.textContent = originalTitle;
-                this.counterEl.textContent = `${this.idx + 1} / ${this.tracks.length}`;
             }
             
             createTrackFromFile(file) {
@@ -1639,8 +1637,7 @@
             try {
                 let buf = this.getFromCache(t.url);
                 if (!buf) {
-                    this.titleEl.textContent = 'Декодирование...';
-                    this.artistEl.textContent = 'Подождите...';
+                    // Без технических надписей, просто ждём
                     const resp = await fetch(t.url);
                     buf = await this.audio.decode(await resp.arrayBuffer());
                     this.addToCache(t.url, buf);
@@ -1651,8 +1648,14 @@
                 this.updatePlayButton();
                 this.updateInfo();
                 this.renderPlaylist();
+                
+                setTimeout(() => {
+                    if (this.playing) {
+                        this.checkEnd();
+                    }
+                }, 200);
+                
                 this.timer = setInterval(() => this.tick(), 50);
-                this.checkEnd();
             } catch(e) {
                 console.error(e);
                 this.next();
@@ -1662,7 +1665,17 @@
         checkEnd() {
             const loop = () => {
                 if (!this.playing) return;
-                if (this.audio.time() >= this.audio.dur() - 0.1) {
+                
+                const duration = this.audio.dur();
+                const currentTime = this.audio.time();
+                
+                // Игнорируем если длительность неизвестна или трек только начался
+                if (duration <= 0 || currentTime < 0.5) {
+                    requestAnimationFrame(loop);
+                    return;
+                }
+                
+                if (currentTime >= duration - 0.1) {
                     if (this.repeat === 1) {
                         this.audio.seek(0);
                         if (!this.audio.playing) this.audio.play(this.audio.buffer);
