@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/music-metadata-browser@2/dist/index.min.js"></script>
     <title>WAP</title>
     <style>
         :root {
@@ -60,6 +61,7 @@
             position: relative;
             z-index: 2;
             transition: transform var(--transition), box-shadow var(--transition);
+            /* Добавляем относительное позиционирование для дочернего плейлиста */
         }
 
         .ipod.playlist-open {
@@ -96,6 +98,12 @@
             opacity: 0.6;
         }
         
+        /* Когда есть обложка — делаем визуализацию поверх неё */
+        .cover.with-cover canvas {
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
         .cover-letter {
             position: relative;
             z-index: 1;
@@ -104,6 +112,7 @@
             color: rgba(255,255,255,0.12);
             transition: all 0.3s;
             pointer-events: none;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
         }
         
         .cover.playing .cover-letter {
@@ -475,28 +484,31 @@
         }
 
         /* Плейлист - выезжающая панель */
+        /* Плейлист - выезжающая панель */
         .playlist-panel {
             position: absolute;
             right: 0;
             top: 50%;
-            transform: translateY(-50%) translateX(calc(100% + 40px));
+            transform: translateY(-50%) translateX(calc(100% + 20px));
             width: 340px;
-            max-height: 600px;
+            /* Привязываем высоту к плееру */
+            height: 100%;
+            max-height: none;
             background: var(--surface);
             border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: -8px 0 32px rgba(0,0,0,0.6), 0 0 40px var(--accent-glow);
+            border: 1px solid rgba(255,255,255,0.08);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transition: transform var(--transition), opacity var(--transition);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
             opacity: 0;
             pointer-events: none;
-            z-index: 1;
+            z-index: 100;
         }
-
+        
         .playlist-panel.visible {
-            transform: translateY(-50%) translateX(0);
+            transform: translateY(-50%) translateX(-20px);
             opacity: 1;
             pointer-events: all;
         }
@@ -643,7 +655,7 @@
         }
         .btn-mini:hover {
             background: rgba(255,255,255,0.06);
-            border-color: var(--accent);
+            border-color: rgba(255, 255, 255, 0.12);
             color: var(--text);
         }
 
@@ -656,34 +668,6 @@
 
         .file-input { display: none; }
 
-        .playlist-toggle {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
-            color: var(--text-secondary);
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all var(--transition);
-            z-index: 3;
-        }
-        .playlist-toggle:hover {
-            background: rgba(255,255,255,0.08);
-            color: var(--text);
-            border-color: var(--accent);
-        }
-        .playlist-toggle.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: white;
-        }
 
 
         /* Анимированный гамбургер */
@@ -707,10 +691,10 @@
         }
         
         .playlist-toggle:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.06);
             color: var(--text);
-            border-color: var(--accent);
-            box-shadow: 0 0 16px var(--accent-glow);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 16px rgba(193, 126, 160, 0.1);
             transform: scale(1.05);
         }
         
@@ -748,6 +732,223 @@
         .playlist-toggle.active .bar-3 {
             transform: translateY(-6px) rotate(-45deg);
         }
+
+/* Адаптация для мобильных */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+    
+    .app {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    /* Плеер на мобильных */
+    .ipod {
+        max-width: 100%;
+        padding: 24px 16px 16px;
+        gap: 16px;
+        border-radius: var(--radius-sm);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    }
+    
+    .ipod.playlist-open {
+        transform: translateX(0) scale(0.95);
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    
+    /* Обложка на мобильных */
+    .cover {
+        width: 150px;
+        height: 150px;
+        border-radius: 12px;
+    }
+    
+    .cover canvas {
+        border-radius: 12px;
+    }
+    
+    .cover-letter {
+        font-size: 3.5rem;
+    }
+    
+    .cover.playing .cover-letter {
+        font-size: 2rem;
+    }
+    
+    /* Прогресс-бар */
+    .progress-section {
+        gap: 6px;
+    }
+    
+    .time-label {
+        font-size: 0.65rem;
+        min-width: 30px;
+    }
+    
+    /* Кнопки управления */
+    .controls {
+        gap: 16px;
+    }
+    
+    .play-btn {
+        width: 56px;
+        height: 56px;
+    }
+    
+    .ctrl-btn {
+        padding: 6px;
+        font-size: 1rem;
+    }
+    
+    /* Плейлист на мобильных */
+    .playlist-panel {
+        position: fixed;
+        right: 0;
+        top: 0;
+        transform: translateX(100%);
+        width: 85vw;
+        max-width: 360px;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: var(--radius) 0 0 var(--radius);
+        box-shadow: -8px 0 32px rgba(0,0,0,0.8);
+        z-index: 200;
+    }
+    
+    .playlist-panel.visible {
+        transform: translateX(0);
+    }
+    
+    /* Затемнение фона при открытом плейлисте */
+    .playlist-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 150;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+    
+    .playlist-overlay.visible {
+        display: block;
+    }
+    
+    /* Кнопка гамбургера */
+    .playlist-toggle {
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+    }
+    
+    /* Нижний ряд кнопок */
+    .bottom-row {
+        gap: 6px;
+    }
+    
+    .action-pill {
+        padding: 5px;
+    }
+    
+    .action-pill-icon {
+        width: 20px;
+        height: 20px;
+    }
+    
+    .action-pill-text {
+        font-size: 0.7rem;
+    }
+    
+    .action-pill:hover .action-pill-slider {
+        width: 50px;
+    }
+    
+    /* Эквалайзер на мобильных */
+    .eq-panel-mini {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+    
+    .eq-sliders {
+        gap: 3px;
+    }
+    
+    .eq-slider {
+        height: 50px;
+    }
+    
+    .eq-presets {
+        gap: 3px;
+    }
+    
+    .eq-preset {
+        padding: 2px 6px;
+        font-size: 0.6rem;
+    }
+    
+    /* Плейлист */
+    .playlist-item {
+        padding: 8px;
+        font-size: 0.8rem;
+        gap: 6px;
+    }
+    
+    .track-num {
+        font-size: 0.65rem;
+        min-width: 18px;
+    }
+    
+    .track-dur {
+        font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .ipod {
+        padding: 20px 12px 12px;
+        gap: 12px;
+    }
+    
+    .cover {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .cover-letter {
+        font-size: 2.8rem;
+    }
+    
+    .cover.playing .cover-letter {
+        font-size: 1.5rem;
+    }
+    
+    .track-title {
+        font-size: 1.1rem;
+    }
+    
+    .track-artist {
+        font-size: 0.8rem;
+    }
+    
+    .controls {
+        gap: 12px;
+    }
+    
+    .play-btn {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .playlist-panel {
+        width: 90vw;
+    }
+}        
 
     </style>
 </head>
@@ -877,9 +1078,11 @@
             <div class="empty-playlist">Плейлист пуст<br><small>Добавьте аудиофайлы</small></div>
         </div>
         <div class="playlist-footer">
-            <button class="btn-mini" id="addFilesBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
-                                </svg> </button>
+            <button class="btn-mini" id="addFilesBtn">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                    </svg>
+                </button>
             <button class="btn-mini" id="addFolderBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                                     <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
                                 </svg> </button>
@@ -1001,6 +1204,7 @@
             this.seeking = false;
             this.playlistVisible = false;
             this.animationFrame = null;
+            this.metadataCache = new Map();
             this.init();
         }
 
@@ -1028,10 +1232,16 @@
             this.repeatBtn = this.$('repeatBtn');
             this.playlistToggle = this.$('playlistToggle');
 
+            this.playlistOverlay = this.$('playlistOverlay');
+            if (this.playlistOverlay) {
+                this.playlistOverlay.addEventListener('click', () => this.hidePlaylist());
+            }
+
             // События
             this.pBtn.addEventListener('click', () => this.toggle());
             this.$('prevBtn').addEventListener('click', () => this.prev());
             this.$('nextBtn').addEventListener('click', () => this.next());
+            this.$('addFilesBtn').addEventListener('click', () => this.$('fileInput').click());
             this.$('addFilesPill').addEventListener('click', () => this.$('fileInput').click());
             this.$('addFolderBtn').addEventListener('click', () => this.$('folderInput').click());
             this.$('clearPlaylistBtn').addEventListener('click', () => { if (confirm('Очистить плейлист?')) this.clearAll(); });
@@ -1117,7 +1327,103 @@
                 this.volSlider.style.width = '70px';
                 this.volSlider.style.opacity = '1';
             });
+
+            // Свайп для закрытия плейлиста на мобильных
+            let touchStartX = 0;
+            this.playlistPanel.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].clientX;
+            });
+            
+            this.playlistPanel.addEventListener('touchend', (e) => {
+                const touchEndX = e.changedTouches[0].clientX;
+                const diff = touchEndX - touchStartX;
+                
+                // Свайп вправо для закрытия
+                if (diff > 100) {
+                    this.hidePlaylist();
+                }
+            });
         }
+
+        async loadFiles(files) {
+                const audioFiles = Array.from(files).filter(f =>
+                    f.type.startsWith('audio/') || f.name.match(/\.(mp3|wav|ogg|flac|m4a|aac)$/i)
+                );
+                if (!audioFiles.length) return;
+                await this.audio.init();
+                
+                // Показываем, что идёт загрузка
+                const originalTitle = this.titleEl.textContent;
+                this.titleEl.textContent = `Обработка ${audioFiles.length} файлов...`;
+                
+                for (let i = 0; i < audioFiles.length; i++) {
+                    const file = audioFiles[i];
+                    // Показываем прогресс
+                    this.counterEl.textContent = `Загрузка: ${i + 1}/${audioFiles.length}`;
+                    
+                    const track = await this.createTrackFromFile(file);
+                    this.tracks.push(track);
+                }
+                
+                if (this.idx < 0 && this.tracks.length) await this.playIdx(0);
+                this.renderPlaylist();
+                this.titleEl.textContent = originalTitle;
+                this.counterEl.textContent = `${this.idx + 1} / ${this.tracks.length}`;
+            }
+            
+            async createTrackFromFile(file) {
+                // Пытаемся получить метаданные
+                let metadata = null;
+                try {
+                    if (!this.metadataCache.has(file.name + file.size)) {
+                        metadata = await mm.parseBlob(file);
+                        this.metadataCache.set(file.name + file.size, metadata);
+                    } else {
+                        metadata = this.metadataCache.get(file.name + file.size);
+                    }
+                } catch (e) {
+                    console.warn('Не удалось прочитать метаданные:', file.name, e);
+                }
+                
+                const track = {
+                    title: this.extractTitle(file, metadata),
+                    artist: this.extractArtist(metadata),
+                    album: metadata?.common?.album || '',
+                    duration: metadata?.format?.duration || 0,
+                    coverUrl: null, // Будет установлено позже при извлечении обложки
+                    url: URL.createObjectURL(file),
+                    file: file,
+                    name: file.name
+                };
+                
+                // Извлекаем обложку альбома
+                if (metadata?.common?.picture?.length > 0) {
+                    const picture = metadata.common.picture[0];
+                    const blob = new Blob([picture.data], { type: picture.type });
+                    track.coverUrl = URL.createObjectURL(blob);
+                }
+                
+                return track;
+            }
+            
+            extractTitle(file, metadata) {
+                // Приоритет: ID3 title > название файла без расширения
+                if (metadata?.common?.title && metadata.common.title.trim()) {
+                    return metadata.common.title;
+                }
+                return file.name.replace(/\.[^/.]+$/, '');
+            }
+            
+            extractArtist(metadata) {
+                // Приоритет: ID3 artist > album artist > "Неизвестный исполнитель"
+                if (metadata?.common?.artist && metadata.common.artist.trim()) {
+                    return metadata.common.artist;
+                }
+                if (metadata?.common?.albumartist && metadata.common.albumartist.trim()) {
+                    return metadata.common.albumartist;
+                }
+                return 'Неизвестный исполнитель';
+            }
 
         togglePlaylist() {
             if (this.playlistVisible) {
@@ -1132,13 +1438,19 @@
             this.playlistPanel.classList.add('visible');
             this.playlistToggle.classList.add('active');
             this.ipod.classList.add('playlist-open');
+            if (this.playlistOverlay) {
+                this.playlistOverlay.classList.add('visible');
+            }
         }
-
+        
         hidePlaylist() {
             this.playlistVisible = false;
             this.playlistPanel.classList.remove('visible');
             this.playlistToggle.classList.remove('active');
             this.ipod.classList.remove('playlist-open');
+            if (this.playlistOverlay) {
+                this.playlistOverlay.classList.remove('visible');
+            }
         }
 
         setupKeyboard() {
@@ -1163,6 +1475,15 @@
                     case 'KeyO': case 'KeyA': if (e.ctrlKey) { e.preventDefault(); this.$('fileInput').click(); } break;
                     case 'KeyF': if (e.ctrlKey) { e.preventDefault(); this.$('folderInput').click(); } break;
                     case 'KeyP': if (e.ctrlKey) { e.preventDefault(); this.togglePlaylist(); } break;
+                    // В setupKeyboard():
+                    case 'Escape': 
+                        e.preventDefault();
+                        if (this.playlistVisible) {
+                            this.hidePlaylist();
+                        } else {
+                            this.stop();
+                        }
+                        break;
                 }
             });
         }
@@ -1275,7 +1596,7 @@
             ctx.fillRect(0, 0, width, height);
             
             // Рисуем круговую визуализацию
-            const barCount = 64;
+            const barCount = 120;
             const step = Math.floor(bufferLength / barCount);
             const maxRadius = 90;
             const minRadius = 45;
@@ -1478,10 +1799,9 @@
                 this.timeDur.textContent = this.fmt(t.duration || this.audio.dur());
                 this.counterEl.textContent = `${this.idx + 1} / ${this.tracks.length}`;
                 
-                const letter = this.$('coverLetter');
-                if (letter) {
-                    letter.textContent = t.title.charAt(0).toUpperCase();
-                }
+                // Обновляем обложку
+                this.updateCoverArt(t);
+                
                 this.coverEl.classList.add('playing');
             } else {
                 this.titleEl.textContent = 'Выберите трек';
@@ -1491,11 +1811,45 @@
                 this.progressFill.style.width = '0%';
                 this.timeCur.textContent = '0:00';
                 
-                const letter = this.$('coverLetter');
-                if (letter) {
-                    letter.textContent = '🎵';
-                }
+                // Сбрасываем обложку
+                this.resetCoverArt();
+                
                 this.coverEl.classList.remove('playing');
+            }
+        }
+
+        updateCoverArt(track) {
+            const letter = this.$('coverLetter');
+            const canvas = this.$('visualizer');
+            
+            if (track.coverUrl) {
+                // Есть обложка — показываем её вместо буквы
+                if (letter) letter.style.display = 'none';
+                
+                // Создаём фоновое изображение для плеера
+                const img = new Image();
+                img.onload = () => {
+                    const ctx = canvas.getContext('2d');
+                    // Полупрозрачно рисуем обложку как фон визуализации
+                    ctx.globalAlpha = 0.3;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    ctx.globalAlpha = 1.0;
+                };
+                img.src = track.coverUrl;
+            } else {
+                // Нет обложки — показываем букву
+                if (letter) {
+                    letter.style.display = '';
+                    letter.textContent = track.title.charAt(0).toUpperCase();
+                }
+            }
+        }
+        
+        resetCoverArt() {
+            const letter = this.$('coverLetter');
+            if (letter) {
+                letter.style.display = '';
+                letter.textContent = '🎵';
             }
         }
 
@@ -1524,19 +1878,28 @@
 
         remove(i) {
             if (this.idx === i) this.stop();
-            URL.revokeObjectURL(this.tracks[i].url);
+            const track = this.tracks[i];
+            
+            // Освобождаем URL объектов
+            if (track.url?.startsWith('blob:')) URL.revokeObjectURL(track.url);
+            if (track.coverUrl?.startsWith('blob:')) URL.revokeObjectURL(track.coverUrl);
+            
             this.tracks.splice(i, 1);
             if (this.idx > i) this.idx--;
             else if (this.idx === i && this.tracks.length) this.playIdx(Math.min(i, this.tracks.length-1));
             this.renderPlaylist();
         }
-
+        
         clearAll() {
             this.stop();
-            this.tracks.forEach(t => { if (t.url?.startsWith('blob:')) URL.revokeObjectURL(t.url); });
+            this.tracks.forEach(t => {
+                if (t.url?.startsWith('blob:')) URL.revokeObjectURL(t.url);
+                if (t.coverUrl?.startsWith('blob:')) URL.revokeObjectURL(t.coverUrl);
+            });
             this.tracks = [];
             this.idx = -1;
             this.cache.clear();
+            this.metadataCache.clear(); // Очищаем кеш метаданных
             this.renderPlaylist();
             this.updateInfo();
         }
@@ -1598,5 +1961,9 @@
 
     const player = new Player();
 </script>
+
+<!-- Оверлей для мобильных устройств -->
+<div class="playlist-overlay" id="playlistOverlay"></div>
+
 </body>
 </html>
