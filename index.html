@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.jsdelivr.net/npm/music-metadata-browser@2/dist/index.min.js"></script>
     <title>WAP</title>
     <style>
         :root {
@@ -1206,7 +1205,6 @@
             this.seeking = false;
             this.playlistVisible = false;
             this.animationFrame = null;
-            this.metadataCache = new Map();
             this.init();
         }
 
@@ -1351,19 +1349,18 @@
                 const audioFiles = Array.from(files).filter(f =>
                     f.type.startsWith('audio/') || f.name.match(/\.(mp3|wav|ogg|flac|m4a|aac)$/i)
                 );
+                
                 if (!audioFiles.length) return;
                 await this.audio.init();
                 
-                // Показываем, что идёт загрузка
                 const originalTitle = this.titleEl.textContent;
                 this.titleEl.textContent = `Обработка ${audioFiles.length} файлов...`;
                 
                 for (let i = 0; i < audioFiles.length; i++) {
                     const file = audioFiles[i];
-                    // Показываем прогресс
                     this.counterEl.textContent = `Загрузка: ${i + 1}/${audioFiles.length}`;
                     
-                    const track = await this.createTrackFromFile(file);
+                    const track = this.createTrackFromFile(file);
                     this.tracks.push(track);
                 }
                 
@@ -1373,37 +1370,17 @@
                 this.counterEl.textContent = `${this.idx + 1} / ${this.tracks.length}`;
             }
             
-            async createTrackFromFile(file) {
-                // Пытаемся получить метаданные
-                let metadata = null;
-                try {
-                    if (!this.metadataCache.has(file.name + file.size)) {
-                        metadata = await mm.parseBlob(file);
-                        this.metadataCache.set(file.name + file.size, metadata);
-                    } else {
-                        metadata = this.metadataCache.get(file.name + file.size);
-                    }
-                } catch (e) {
-                    console.warn('Не удалось прочитать метаданные:', file.name, e);
-                }
-                
+            createTrackFromFile(file) {
                 const track = {
-                    title: this.extractTitle(file, metadata),
-                    artist: this.extractArtist(metadata),
-                    album: metadata?.common?.album || '',
-                    duration: metadata?.format?.duration || 0,
-                    coverUrl: null, // Будет установлено позже при извлечении обложки
+                    title: file.name.replace(/\.[^/.]+$/, ''),
+                    artist: 'Неизвестный исполнитель',
+                    album: '',
+                    duration: 0,
+                    coverUrl: null,
                     url: URL.createObjectURL(file),
                     file: file,
                     name: file.name
                 };
-                
-                // Извлекаем обложку альбома
-                if (metadata?.common?.picture?.length > 0) {
-                    const picture = metadata.common.picture[0];
-                    const blob = new Blob([picture.data], { type: picture.type });
-                    track.coverUrl = URL.createObjectURL(blob);
-                }
                 
                 return track;
             }
@@ -1652,23 +1629,7 @@
             this.animationFrame = requestAnimationFrame(() => this.drawVisualizer());
         }
 
-        async loadFiles(files) {
-            const audioFiles = Array.from(files).filter(f =>
-                f.type.startsWith('audio/') || f.name.match(/\.(mp3|wav|ogg|flac|m4a|aac)$/i)
-            );
-            if (!audioFiles.length) return;
-            await this.audio.init();
-            for (const file of audioFiles) {
-                this.tracks.push({
-                    title: file.name.replace(/\.[^/.]+$/, ''),
-                    artist: 'Неизвестный исполнитель',
-                    duration: 0, url: URL.createObjectURL(file), file, name: file.name
-                });
-            }
-            if (this.idx < 0 && this.tracks.length) await this.playIdx(0);
-            this.renderPlaylist();
-        }
-
+        
         async playIdx(i) {
             if (i < 0 || i >= this.tracks.length) return;
             await this.audio.init();
@@ -1902,7 +1863,6 @@
             this.tracks = [];
             this.idx = -1;
             this.cache.clear();
-            this.metadataCache.clear(); // Очищаем кеш метаданных
             this.renderPlaylist();
             this.updateInfo();
         }
