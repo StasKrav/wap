@@ -482,14 +482,14 @@
             margin-top: 3px;
         }
 
-        /* Плейлист - выезжающая панель */
+        
         /* Плейлист - выезжающая панель */
         .playlist-panel {
             position: absolute;
             right: 0;
             top: 50%;
             transform: translateY(-50%) translateX(calc(100% + 20px));
-            width: 340px;
+            width: 460px;
             /* Привязываем высоту к плееру */
             height: 100%;
             max-height: none;
@@ -666,6 +666,78 @@
         }
 
         .file-input { display: none; }
+
+        /* Вкладки */
+        .playlist-tabs {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .playlist-tab {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        
+        .playlist-tab:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        
+        .playlist-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        /* Контекстное меню */
+        .context-menu {
+            position: fixed;
+            background: var(--surface-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 4px;
+            min-width: 160px;
+            z-index: 300;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.15s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .context-menu-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text);
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .context-menu-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .context-menu-separator {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 4px 0;
+        }
 
 
 
@@ -1065,9 +1137,14 @@
     </div>
 
     <!-- Выезжающая панель плейлиста -->
+    <!-- Выезжающая панель плейлиста -->
     <div class="playlist-panel" id="playlistPanel">
         <div class="playlist-header">
-            <span>Плейлист</span>
+            <div class="playlist-tabs" id="playlistTabs">
+                <button class="playlist-tab active" data-tab="main">Основной</button>
+                <button class="playlist-tab" data-tab="playlists">Плейлисты</button>
+                <button class="playlist-tab" data-tab="history">История</button>
+            </div>
             <div style="display:flex;gap:6px;align-items:center;">
                 <span id="playlistCount" style="font-size:0.7rem;color:var(--text-secondary);">0 треков</span>
                 <button class="playlist-close" id="playlistClose" title="Закрыть">✕</button>
@@ -1076,18 +1153,8 @@
         <div class="playlist-list" id="playlist">
             <div class="empty-playlist">Плейлист пуст<br><small>Добавьте аудиофайлы</small></div>
         </div>
-        <div class="playlist-footer">
-            <button class="btn-mini" id="addFilesBtn">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                        <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
-                    </svg>
-                </button>
-            <button class="btn-mini" id="addFolderBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
-                                </svg> </button>
-            <button class="btn-mini" id="clearPlaylistBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aa648c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 4V2h8v2"/>
-                                </svg> </button>
+        <div class="playlist-footer" id="playlistFooter">
+            <!-- Динамически меняется в зависимости от вкладки -->
         </div>
     </div>
 </div>
@@ -1205,6 +1272,14 @@
             this.seeking = false;
             this.playlistVisible = false;
             this.animationFrame = null;
+            this.queue = [];
+            this.history = [];
+            this.m3uFiles = [];
+            this.playlistsDir = null;
+            this.activeTab = 'main';
+                
+            // Загружаем историю из localStorage
+            this.loadHistory();
             this.init();
         }
 
@@ -1224,6 +1299,8 @@
             this.playlistPanel = this.$('playlistPanel');
             this.playlistEl = this.$('playlist');
             this.playlistCount = this.$('playlistCount');
+            this.playlistFooter = this.$('playlistFooter');
+            this.playlistTabs = this.$('playlistTabs');
             this.eqPanel = this.$('eqPanel');
             this.eqPresets = this.$('eqPresets');
             this.eqSliders = this.$('eqSliders');
@@ -1231,20 +1308,20 @@
             this.shuffleBtn = this.$('shuffleBtn');
             this.repeatBtn = this.$('repeatBtn');
             this.playlistToggle = this.$('playlistToggle');
-
+        
             this.playlistOverlay = this.$('playlistOverlay');
             if (this.playlistOverlay) {
                 this.playlistOverlay.addEventListener('click', () => this.hidePlaylist());
             }
-
+        
+            // Текущая вкладка
+            this.activeTab = 'main';
+        
             // События
             this.pBtn.addEventListener('click', () => this.toggle());
             this.$('prevBtn').addEventListener('click', () => this.prev());
             this.$('nextBtn').addEventListener('click', () => this.next());
-            this.$('addFilesBtn').addEventListener('click', () => this.$('fileInput').click());
             this.$('addFilesPill').addEventListener('click', () => this.$('fileInput').click());
-            this.$('addFolderBtn').addEventListener('click', () => this.$('folderInput').click());
-            this.$('clearPlaylistBtn').addEventListener('click', () => { if (confirm('Очистить плейлист?')) this.clearAll(); });
             this.$('eqPill').addEventListener('click', () => {
                 this.$('eqPill').classList.toggle('active');
                 this.eqPanel.classList.toggle('visible');
@@ -1256,22 +1333,46 @@
             this.volSlider.addEventListener('input', e => this.audio.setVolume(parseFloat(e.target.value)));
             this.playlistToggle.addEventListener('click', () => this.togglePlaylist());
             this.$('playlistClose').addEventListener('click', () => this.hidePlaylist());
-
+        
+            // Вкладки
+            this.playlistTabs.addEventListener('click', (e) => {
+                const tab = e.target.closest('.playlist-tab');
+                if (!tab) return;
+                this.switchTab(tab.dataset.tab);
+            });
+        
             // Прогресс-бар
             this.progressBar.addEventListener('mousedown', e => this.startSeek(e));
             window.addEventListener('mousemove', e => this.moveSeek(e));
             window.addEventListener('mouseup', e => this.endSeek(e));
-
+        
+            // Клик по плейлисту
             this.playlistEl.addEventListener('click', e => {
                 const item = e.target.closest('.playlist-item');
                 if (!item || e.target.closest('.drag-handle') || e.target.closest('.remove-btn')) return;
                 this.playIdx(parseInt(item.dataset.index));
             });
-
+        
+            // ПКМ для контекстного меню
+            this.playlistEl.addEventListener('contextmenu', e => {
+                e.preventDefault();
+                const item = e.target.closest('.playlist-item');
+                if (!item) return;
+                const idx = parseInt(item.dataset.index);
+                this.showContextMenu(e.clientX, e.clientY, idx);
+            });
+        
+            // Клик вне контекстного меню — закрыть
+            document.addEventListener('click', () => {
+                const menu = document.querySelector('.context-menu');
+                if (menu) menu.remove();
+            });
+        
             this.buildEQ();
             this.dragInit();
             this.setupKeyboard();
-
+            this.renderFooter();
+        
             // Обновление иконки громкости
             const updateVolumeIcon = () => {
                 const vol = parseFloat(this.volSlider.value);
@@ -1309,8 +1410,7 @@
             });
             
             updateVolumeIcon();
-
-            // Плавное раскрытие ползунка при фокусе
+        
             this.volSlider.addEventListener('focus', () => {
                 this.volSlider.style.width = '70px';
                 this.volSlider.style.opacity = '1';
@@ -1327,7 +1427,7 @@
                 this.volSlider.style.width = '70px';
                 this.volSlider.style.opacity = '1';
             });
-
+        
             // Свайп для закрытия плейлиста на мобильных
             let touchStartX = 0;
             this.playlistPanel.addEventListener('touchstart', (e) => {
@@ -1338,7 +1438,6 @@
                 const touchEndX = e.changedTouches[0].clientX;
                 const diff = touchEndX - touchStartX;
                 
-                // Свайп вправо для закрытия
                 if (diff > 100) {
                     this.hidePlaylist();
                 }
@@ -1463,6 +1562,214 @@
                         break;
                 }
             });
+        }
+
+        // Переключение вкладок
+        switchTab(tabName) {
+            this.activeTab = tabName;
+            
+            // Обновляем активную кнопку
+            this.playlistTabs.querySelectorAll('.playlist-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            
+            // Обновляем контент и футер
+            this.renderActiveTab();
+            this.renderFooter();
+        }
+        
+        // Рендер активной вкладки
+        renderActiveTab() {
+            switch (this.activeTab) {
+                case 'main':
+                    this.renderPlaylist();
+                    break;
+                case 'playlists':
+                    this.renderPlaylistFiles();
+                    break;
+                case 'history':
+                    this.renderHistory();
+                    break;
+            }
+        }
+        
+        // Рендер списка M3U файлов
+        renderPlaylistFiles() {
+            this.playlistCount.textContent = `${this.m3uFiles.length} плейлистов`;
+            if (!this.m3uFiles.length) {
+                this.playlistEl.innerHTML = `
+                    <div class="empty-playlist">
+                        Нет сохранённых плейлистов<br>
+                        <small>Загрузите .m3u файлы или выберите папку</small>
+                    </div>`;
+            } else {
+                this.playlistEl.innerHTML = this.m3uFiles.map((pl, i) => `
+                    <div class="playlist-item" data-playlist-index="${i}">
+                        <span class="track-num">📋</span>
+                        <span class="track-name">${this.esc(pl.name)}</span>
+                        <span class="track-dur">${pl.trackCount} тр.</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Обработчики кликов для плейлистов
+            this.playlistEl.querySelectorAll('.playlist-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const idx = parseInt(item.dataset.playlistIndex);
+                    this.loadPlaylistFile(idx);
+                });
+                
+                item.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    const idx = parseInt(item.dataset.playlistIndex);
+                    this.showPlaylistContextMenu(e.clientX, e.clientY, idx);
+                });
+            });
+        }
+        
+        // Рендер истории
+        renderHistory() {
+            this.playlistCount.textContent = `${this.history.length} треков`;
+            if (!this.history.length) {
+                this.playlistEl.innerHTML = `
+                    <div class="empty-playlist">
+                        История пуста<br>
+                        <small>Прослушанные треки появятся здесь</small>
+                    </div>`;
+            } else {
+                this.playlistEl.innerHTML = this.history.map((track, i) => `
+                    <div class="playlist-item" data-history-index="${i}">
+                        <span class="track-num">${(i + 1).toString().padStart(2, '0')}</span>
+                        <span class="track-name">${this.esc(track.title)}</span>
+                        <span class="track-dur">${track.duration ? this.fmt(track.duration) : '--:--'}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Обработчики кликов для истории
+            this.playlistEl.querySelectorAll('.playlist-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const idx = parseInt(item.dataset.historyIndex);
+                    this.queue.unshift(this.history[idx]);
+                    this.switchTab('main');
+                    this.next(); // Сразу играем из очереди
+                });
+                
+                item.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    const idx = parseInt(item.dataset.historyIndex);
+                    this.showHistoryContextMenu(e.clientX, e.clientY, idx);
+                });
+            });
+        }
+        
+        // Динамический футер
+        renderFooter() {
+            switch (this.activeTab) {
+                case 'main':
+                    this.playlistFooter.innerHTML = `
+                        <button class="btn-mini" id="addFilesBtn">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-mini" id="addFolderBtn">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-mini" id="clearPlaylistBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aa648c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 4V2h8v2"/>
+                            </svg>
+                        </button>
+                    `;
+                    // Перепривязываем события
+                    this.$('addFilesBtn')?.addEventListener('click', () => this.$('fileInput').click());
+                    this.$('addFolderBtn')?.addEventListener('click', () => this.$('folderInput').click());
+                    this.$('clearPlaylistBtn')?.addEventListener('click', () => { 
+                        if (confirm('Очистить плейлист?')) this.clearAll(); 
+                    });
+                    break;
+                    
+                case 'playlists':
+                    this.playlistFooter.innerHTML = `
+                        <button class="btn-mini" id="browsePlaylistsBtn">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-mini" id="importM3uBtn">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-mini" id="saveCurrentBtn">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+                            </svg>
+                        </button>
+                    `;
+                    this.$('browsePlaylistsBtn')?.addEventListener('click', () => this.browsePlaylistsFolder());
+                    this.$('importM3uBtn')?.addEventListener('click', () => this.importM3uFile());
+                    this.$('saveCurrentBtn')?.addEventListener('click', () => this.saveCurrentAsM3U());
+                    break;
+                    
+                case 'history':
+                    this.playlistFooter.innerHTML = `
+                        <button class="btn-mini" id="clearHistoryBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aa648c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 4V2h8v2"/>
+                            </svg>
+                        </button>
+                    `;
+                    this.$('clearHistoryBtn')?.addEventListener('click', () => {
+                        this.history = [];
+                        this.renderActiveTab();
+                        this.saveHistory();
+                    });
+                    break;
+            }
+        }
+
+        // Сохранить трек в историю
+        addToHistory(track) {
+            // Удаляем дубликат, если есть
+            this.history = this.history.filter(t => t.url !== track.url);
+            // Добавляем в начало
+            this.history.unshift({
+                title: track.title,
+                artist: track.artist,
+                duration: track.duration,
+                url: track.url,
+                file: track.file
+            });
+            // Ограничиваем 30 треками
+            if (this.history.length > 30) this.history = this.history.slice(0, 30);
+            this.saveHistory();
+        }
+        
+        // Сохранить историю в localStorage
+        saveHistory() {
+            try {
+                const toSave = this.history.map(t => ({
+                    title: t.title,
+                    artist: t.artist,
+                    duration: t.duration,
+                    url: t.url  // blob URL не сохранится, но пока оставим
+                }));
+                localStorage.setItem('wap_history', JSON.stringify(toSave));
+            } catch(e) {}
+        }
+        
+        // Загрузить историю из localStorage
+        loadHistory() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('wap_history'));
+                if (saved) this.history = saved;
+            } catch(e) {
+                this.history = [];
+            }
         }
 
         scrubRel(sec) {
@@ -1641,6 +1948,7 @@
                     t.duration = buf.duration;
                 }
                 this.audio.play(buf);
+                this.addToHistory(t);
                 this.playing = true;
                 this.updatePlayButton();
                 this.updateInfo();
@@ -2014,6 +2322,256 @@
             this.cacheOrder.push(url);
             
             return this.cache.get(url);
+        }
+
+
+        // Выбор папки с плейлистами
+        browsePlaylistsFolder() {
+            // Пока используем упрощённый вариант — запрашиваем папку через input
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.webkitdirectory = true;
+            input.directory = true;
+            
+            input.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                const m3uFiles = files.filter(f => 
+                    f.name.endsWith('.m3u') || f.name.endsWith('.m3u8')
+                );
+                
+                if (m3uFiles.length > 0) {
+                    this.m3uFiles = m3uFiles.map(f => ({
+                        name: f.name.replace(/\.(m3u|m3u8)$/i, ''),
+                        file: f,
+                        trackCount: 0 // Пока не знаем, обновим при загрузке
+                    }));
+                    
+                    // Сохраняем путь к папке (если доступен)
+                    if (m3uFiles[0].webkitRelativePath) {
+                        const path = m3uFiles[0].webkitRelativePath;
+                        this.playlistsDir = path.substring(0, path.lastIndexOf('/'));
+                        localStorage.setItem('wap_playlists_dir', this.playlistsDir);
+                    }
+                    
+                    // Парсим каждый файл, чтобы узнать количество треков
+                    Promise.all(this.m3uFiles.map((pl, i) => 
+                        pl.file.text().then(content => {
+                            this.m3uFiles[i].content = content;
+                            this.m3uFiles[i].trackCount = this.parseM3U(content).length;
+                        })
+                    )).then(() => {
+                        this.renderActiveTab();
+                    });
+                }
+            });
+            
+            input.click();
+        }
+        
+        // Импорт одного .m3u файла
+        importM3uFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.m3u,.m3u8';
+            
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                file.text().then(content => {
+                    this.m3uFiles.push({
+                        name: file.name.replace(/\.(m3u|m3u8)$/i, ''),
+                        file: file,
+                        content: content,
+                        trackCount: this.parseM3U(content).length
+                    });
+                    this.renderActiveTab();
+                });
+            });
+            
+            input.click();
+        }
+        
+        // Сохранить текущий плейлист как .m3u
+        saveCurrentAsM3U() {
+            if (!this.tracks.length) {
+                alert('Плейлист пуст');
+                return;
+            }
+            
+            const m3uContent = this.toM3U({
+                name: 'Текущий плейлист',
+                tracks: this.tracks
+            });
+            
+            const blob = new Blob([m3uContent], { type: 'audio/x-mpegurl' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'playlist.m3u';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // Загрузить плейлист по индексу
+        loadPlaylistFile(index) {
+            const pl = this.m3uFiles[index];
+            if (!pl || !pl.content) return;
+            
+            // Парсим M3U
+            const tracks = this.parseM3U(pl.content);
+            
+            // Загружаем треки (если есть доступ к файлам)
+            // Пока просто показываем информацию
+            alert(`Плейлист "${pl.name}": ${tracks.length} треков\n\nДля загрузки треков нужен доступ к файловой системе.\nТреки из .m3u будут загружены, если они доступны по указанным путям.`);
+        }
+        
+        // Парсинг M3U
+        parseM3U(content) {
+            const tracks = [];
+            const lines = content.split('\n');
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line.startsWith('#EXTINF:')) {
+                    const info = line.substring(8);
+                    const parts = info.split(',');
+                    const duration = parseFloat(parts[0]) || 0;
+                    const title = parts.slice(1).join(',').trim();
+                    const path = lines[++i]?.trim();
+                    if (path && !path.startsWith('#')) {
+                        tracks.push({ path, title: title || path, duration });
+                    }
+                } else if (line && !line.startsWith('#')) {
+                    tracks.push({ path: line, title: line.split('/').pop(), duration: 0 });
+                }
+            }
+            return tracks;
+        }
+        
+        // Создание M3U из плейлиста
+        toM3U(playlist) {
+            let content = '#EXTM3U\n';
+            playlist.tracks.forEach(track => {
+                const duration = Math.floor(track.duration || 0);
+                const title = track.title || track.name || 'Unknown';
+                const path = track.path || track.url || '';
+                content += `#EXTINF:${duration},${title}\n`;
+                content += `${path}\n`;
+            });
+            return content;
+        }
+        
+        // Контекстное меню для плейлистов
+        showPlaylistContextMenu(x, y, index) {
+            const pl = this.m3uFiles[index];
+            const menu = document.createElement('div');
+            menu.className = 'context-menu';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" data-action="load">📂 Открыть</div>
+                <div class="context-menu-item" data-action="add-to-main">➕ Добавить в основной</div>
+                <div class="context-menu-item" data-action="add-to-queue">📋 В очередь</div>
+                <div class="context-menu-separator"></div>
+                <div class="context-menu-item" data-action="delete">🗑️ Удалить из списка</div>
+            `;
+            
+            menu.addEventListener('click', (e) => {
+                const action = e.target.closest('.context-menu-item')?.dataset.action;
+                menu.remove();
+                
+                switch(action) {
+                    case 'load':
+                        this.loadPlaylistFile(index);
+                        break;
+                    case 'add-to-main':
+                        // TODO: добавить треки в основной плейлист
+                        break;
+                    case 'add-to-queue':
+                        // TODO: добавить треки в очередь
+                        break;
+                    case 'delete':
+                        this.m3uFiles.splice(index, 1);
+                        this.renderActiveTab();
+                        break;
+                }
+            });
+            
+            document.body.appendChild(menu);
+        }
+        
+        // Контекстное меню для истории
+        showHistoryContextMenu(x, y, index) {
+            const track = this.history[index];
+            const menu = document.createElement('div');
+            menu.className = 'context-menu';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" data-action="play">▶️ Играть</div>
+                <div class="context-menu-item" data-action="add-to-queue">📋 В очередь</div>
+                <div class="context-menu-item" data-action="add-to-main">➕ В основной плейлист</div>
+            `;
+            
+            menu.addEventListener('click', (e) => {
+                const action = e.target.closest('.context-menu-item')?.dataset.action;
+                menu.remove();
+                
+                switch(action) {
+                    case 'play':
+                        this.queue.unshift(track);
+                        this.switchTab('main');
+                        this.next();
+                        break;
+                    case 'add-to-queue':
+                        this.queue.push(track);
+                        break;
+                    case 'add-to-main':
+                        if (track.file) {
+                            this.tracks.push(track);
+                            this.renderActiveTab();
+                        }
+                        break;
+                }
+            });
+            
+            document.body.appendChild(menu);
+        }
+        
+        // Контекстное меню для основного плейлиста
+        showContextMenu(x, y, index) {
+            const menu = document.createElement('div');
+            menu.className = 'context-menu';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            
+            menu.innerHTML = `
+                <div class="context-menu-item" data-action="play">▶️ Играть</div>
+                <div class="context-menu-item" data-action="add-to-queue">📋 В очередь</div>
+                <div class="context-menu-item" data-action="remove">✕ Удалить</div>
+            `;
+            
+            menu.addEventListener('click', (e) => {
+                const action = e.target.closest('.context-menu-item')?.dataset.action;
+                menu.remove();
+                
+                switch(action) {
+                    case 'play':
+                        this.playIdx(index);
+                        break;
+                    case 'add-to-queue':
+                        this.queue.push(this.tracks[index]);
+                        break;
+                    case 'remove':
+                        this.remove(index);
+                        break;
+                }
+            });
+            
+            document.body.appendChild(menu);
         }
         
         // Очистить кеш полностью
